@@ -4,10 +4,12 @@ import QuantityControls from "./QuantityControls";
 import { money } from "../app/money";
 import Link from "next/link";
 import { useOrder } from "./useOrder";
+
 export default function CartDialog() {
   const { count, dialog, clearCart } = useCart();
   const { items, total } = useOrder();
   const close = () => dialog.current?.close();
+
   return (
     <dialog
       className="motion-safe:open:animate-drawer motion-safe:backdrop:animate-fade m-0 ml-auto h-dvh max-h-dvh w-[450px] max-w-full bg-porcelain text-inherit backdrop:bg-forest-deep/45"

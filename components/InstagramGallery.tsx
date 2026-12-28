@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const photos = [
   ["13", "p/DesFKdIlE23", "Dois pacotes de biscoitos carimbados"],
@@ -14,16 +14,6 @@ const control =
 
 export default function InstagramGallery() {
   const track = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(true);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPaused(media.matches);
-    const handleMotion = () => setPaused(media.matches);
-    media.addEventListener("change", handleMotion);
-    return () => media.removeEventListener("change", handleMotion);
-  }, []);
-
   function move(direction: number) {
     const el = track.current;
     if (!el) return;
@@ -36,12 +26,17 @@ export default function InstagramGallery() {
   }
 
   useEffect(() => {
-    if (paused) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
-      if (!document.hidden && !document.querySelector("dialog[open]")) move(1);
+      if (
+        !media.matches &&
+        !document.hidden &&
+        !document.querySelector("dialog[open]")
+      )
+        move(1);
     }, 3500);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   return (
     <aside

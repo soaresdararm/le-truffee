@@ -98,7 +98,9 @@ export default function Admin({
             Ver loja ↗
           </Link>
           <form action={logout}>
-            <button className="rounded-xl px-3 py-3 hover:bg-forest">Sair</button>
+            <button className="rounded-xl px-3 py-3 hover:bg-forest">
+              Sair
+            </button>
           </form>
         </div>
       </aside>

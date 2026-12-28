@@ -13,7 +13,9 @@ export default function Invitation() {
     const params = new URLSearchParams(location.hash.slice(1));
     tokens.current = params;
     history.replaceState(null, "", location.pathname);
+    // O fragmento do convite só está disponível após a hidratação.
     if (params.has("access_token") && params.has("refresh_token"))
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza o formulário com o fragmento removido da URL
       setValid(true);
     else if (params.has("error"))
       setError("Link inválido ou expirado. Solicite um novo convite.");

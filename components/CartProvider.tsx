@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import type { Product } from "../app/catalogo";
+
 type Cart = Record<string, number>;
 type CartContextValue = {
   cart: Cart;
@@ -21,7 +22,9 @@ type CartContextValue = {
   change: (id: string, delta: number) => void;
   clearCart: () => void;
 };
+
 const CartContext = createContext<CartContextValue | null>(null);
+
 export function useCart() {
   const value = useContext(CartContext);
   if (!value) throw new Error("useCart requires CartProvider");
@@ -41,6 +44,12 @@ function readCart(products: Product[]) {
   return cart;
 }
 
+async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
+  const res = await fetch("/api/catalog", { cache: "no-store", signal });
+  if (!res.ok) throw Error("Catálogo indisponível");
+  return res.json();
+}
+
 export default function CartProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [cart, setCart] = useState<Cart>({});
@@ -48,51 +57,6 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState(false);
-  async function refresh() {
-    try {
-      const res = await fetch("/api/catalog", { cache: "no-store" });
-      if (!res.ok) throw Error();
-      const latest: Product[] = await res.json();
-      const next = ready
-        ? Object.fromEntries(
-            latest.filter((p) => cart[p.id]).map((p) => [p.id, cart[p.id]]),
-          )
-        : readCart(latest);
-      const changed =
-        ready &&
-        products.some(
-          (p) =>
-            cart[p.id] &&
-            !latest.some(
-              (n) => n.id === p.id && n.price === p.price && n.name === p.name,
-            ),
-        );
-      setProducts(latest);
-      if (ready && changed) saveCart(next);
-      else setCart(next);
-      setError(false);
-      setReady(true);
-      return changed;
-    } catch {
-      setError(true);
-      setReady(true);
-      throw Error("Catálogo indisponível");
-    }
-  }
-  useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
-
-  const count = Object.values(cart).reduce((sum, n) => sum + n, 0);
-  function change(id: string, delta: number) {
-    const next = { ...cart, [id]: (cart[id] ?? 0) + delta };
-    if (!next[id]) delete next[id];
-    saveCart(next);
-  }
-
-  function clearCart() {
-    saveCart({});
-  }
 
   function saveCart(next: Cart) {
     setCart(next);
@@ -105,6 +69,61 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     } catch {
       /* O carrinho continua disponível em memória. */
     }
+  }
+
+  async function refresh() {
+    try {
+      const latest = await fetchProducts();
+      const changed = products.some(
+        (p) =>
+          cart[p.id] &&
+          !latest.some(
+            (n) => n.id === p.id && n.price === p.price && n.name === p.name,
+          ),
+      );
+      setProducts(latest);
+      if (changed)
+        saveCart(
+          Object.fromEntries(
+            latest.filter((p) => cart[p.id]).map((p) => [p.id, cart[p.id]]),
+          ),
+        );
+      setError(false);
+      setReady(true);
+      return changed;
+    } catch {
+      setError(true);
+      setReady(true);
+      throw Error("Catálogo indisponível");
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProducts(controller.signal)
+      .then((latest) => {
+        if (controller.signal.aborted) return;
+        setProducts(latest);
+        setCart(readCart(latest));
+        setReady(true);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setError(true);
+        setReady(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const count = Object.values(cart).reduce((sum, n) => sum + n, 0);
+  function change(id: string, delta: number) {
+    const next = { ...cart, [id]: (cart[id] ?? 0) + delta };
+    if (!next[id]) delete next[id];
+    saveCart(next);
+  }
+
+  function clearCart() {
+    saveCart({});
   }
 
   return (

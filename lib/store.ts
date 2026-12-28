@@ -11,7 +11,9 @@ const key =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-export const configured = Boolean(url?.startsWith("https://") && key && key !== "[SENSITIVE]");
+export const configured = Boolean(
+  url?.startsWith("https://") && key && key !== "[SENSITIVE]",
+);
 
 export async function session() {
   const jar = await cookies();

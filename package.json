@@ -5,7 +5,12 @@
     "dev": "next dev",
     "build": "node scripts/setup.mjs && next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run typecheck"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -20,6 +25,9 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0",
     "pg": "^8.23.1",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",

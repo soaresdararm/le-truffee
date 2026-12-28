@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useCart } from "./CartProvider";
 import ProductCard from "./ProductCard";
 import CategoryFilter from "./CategoryFilter";
+
 export default function Catalog() {
   const [current, setCurrent] = useState("Todos");
   const { products, ready, error } = useCart();
   const categories = ["Todos", ...new Set(products.map((p) => p.category))];
+
   return (
     <>
       <h1 className="motion-safe:animate-rise motion-safe:[animation-delay:60ms] mt-[30px] mb-5 tablet:mt-11 tablet:mb-6 flex items-center justify-center gap-2.5 tablet:gap-[18px] font-serif text-[clamp(32px,4vw,52px)] tracking-[-1.6px]">
