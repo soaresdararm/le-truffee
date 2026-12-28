@@ -1,0 +1,15 @@
+begin;
+insert into public.categories(name) values ('Biscoitos carimbados');
+insert into public.categories(name) values ('Biscoitos amanteigados');
+insert into public.categories(name) values ('Biscoitos recheados');
+insert into public.categories(name) values ('Pão de mel');
+insert into public.categories(name) values ('Alfajor');
+insert into public.categories(name) values ('Bolos');
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Biscoitos carimbados','Biscoitos artesanais com desenhos em relevo, em versões clara e de chocolate.',1500,'/fotos/carimbados.webp',now()+interval '0 milliseconds' from public.categories where name='Biscoitos carimbados';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Biscoito carimbado para presente','Biscoito individual com acabamento em relevo e embalagem com laço.',600,'/fotos/carimbado-presente.webp',now()+interval '1 milliseconds' from public.categories where name='Biscoitos carimbados';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Biscoitos amanteigados','Rosquinhas douradas de massa amanteigada que derretem na boca.',1200,'/fotos/amanteigados.webp',now()+interval '2 milliseconds' from public.categories where name='Biscoitos amanteigados';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Biscoitos recheados','Dois biscoitos de baunilha unidos por uma camada de ganache de chocolate.',800,'/fotos/recheados.webp',now()+interval '3 milliseconds' from public.categories where name='Biscoitos recheados';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Pão de mel','Massa de mel e especiarias com recheio de doce de leite e cobertura de chocolate.',1000,'/fotos/pao-de-mel.webp',now()+interval '4 milliseconds' from public.categories where name='Pão de mel';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Alfajor','Biscoitos de amido de milho com doce de leite e bordas de coco ralado.',900,'/fotos/alfajor.webp',now()+interval '5 milliseconds' from public.categories where name='Alfajor';
+insert into public.products(category_id,name,description,price,image_path,created_at) select id,'Bolo gelado','Fatia de bolo gelado com massa macia e cobertura de coco ralado.',1200,'/fotos/bolo-gelado.webp',now()+interval '6 milliseconds' from public.categories where name='Bolos';
+commit;
